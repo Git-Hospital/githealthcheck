@@ -66,7 +66,7 @@ func coverageMD(b *strings.Builder, c *CoverageInput) {
 	}
 	b.WriteString(")")
 	if c.Files != nil && c.FilesAtHead != nil {
-		if c.Format == "cobertura" {
+		if c.Format == "cobertura" || c.Format == "coverage.py-json" {
 			fmt.Fprintf(b, ": %d of the %d files it lists are in the commit", *c.FilesAtHead, *c.Files)
 		} else if c.ModuleFiles != nil {
 			fmt.Fprintf(b, ": %d of the %d files it lists under the repository's modules are in the commit (%d files listed)",

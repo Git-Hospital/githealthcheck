@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Read coverage.py JSON reports from `coverage.json` at the repository root or a file named by `--coverage` (#57).
+
 ## [0.3.1] - 2026-11-24
 
 Maintenance release ([ADR 0006](docs/decisions/0006-code-rules-in-maintenance.md)): what has landed since 0.3.0, no new rules. The report is still `schemaVersion` 1, and every change to it is a field or text that was not there before.

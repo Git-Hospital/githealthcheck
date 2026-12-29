@@ -164,6 +164,12 @@ func TestMarkdownInputs(t *testing.T) {
 			want: "Coverage report coverage\\.xml (tracked, cobertura): 4 of the 5 files it lists are in the commit.",
 		},
 		{
+			name: "coverage.py JSON report",
+			coverage: &CoverageInput{Path: "coverage.json", Tracked: true, Format: "coverage.py-json",
+				Files: &xmlFiles, FilesAtHead: &xmlAtHead},
+			want: "Coverage report coverage\\.json (tracked, coverage\\.py\\-json): 4 of the 5 files it lists are in the commit.",
+		},
+		{
 			name:     "unparsed report",
 			coverage: &CoverageInput{Path: "bad.out", Tracked: true},
 			want:     "Coverage report bad\\.out (tracked).",
