@@ -17,7 +17,7 @@ finding.
 
 The report is read, never produced: the repository's tests are not run (ADR 0001, D12). It is the file
 named by `--coverage`, or else the first of `coverage.out`, `cover.out`, `coverage.txt`, `c.out`,
-`profile.cov` and `coverage.xml` at the repository root, tracked or not. A name that is a symlink, a FIFO or larger than
+`profile.cov`, `coverage.xml` and `coverage.json` at the repository root, tracked or not. A name that is a symlink, a FIFO or larger than
 50 MiB is not read and is listed in `skipped`.
 
 Supported format: the Go coverage profile (`go test -coverprofile`, `go tool covdata textfmt`). Profiles
@@ -63,6 +63,14 @@ The XML is read with Go's `encoding/xml`, which expands no entities other than X
 DTD. Only `source` elements in `coverage/sources` are sources. A report is invalid when it uses another
 entity, nests elements more than 32 deep, lists more than 64 sources, has a source or file name over 1024 bytes, or needs more than about two million
 lookups to map its files to the commit (a real one needs a few per file).
+
+[coverage.py JSON](https://coverage.readthedocs.io/en/7.6.10/cmd.html#cmd-json) (`coverage json`,
+tested with 7.6.10) uses the same file and line freshness checks as XML. File names are relative to
+the repository root. The reader uses each file's `num_statements` and `covered_lines` because a
+reported percentage can include branches and even an empty file can have an executed line.
+It checks the executed and missing line numbers and ignores per-function and per-class totals.
+The same size, nesting, file name and lookup limits apply. The format in `inputs.coverage` is
+`coverage.py-json`.
 
 ## Fix
 

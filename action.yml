@@ -15,7 +15,7 @@ inputs:
       checkout instead (for testing the action).
     default: ""
   coverage:
-    description: A coverage report to read (a Go profile or coverage.py's XML), relative to the workspace. Empty looks for one at the repository root.
+    description: A coverage report to read (a Go profile or coverage.py's XML or JSON), relative to the workspace. Empty looks for one at the repository root.
     default: ""
   fail-under:
     description: Fail when the overall score is below this number (0-10). Empty sets no gate.

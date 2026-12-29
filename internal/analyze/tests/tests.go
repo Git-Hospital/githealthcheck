@@ -3,6 +3,7 @@
 package tests
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"fmt"
@@ -41,8 +42,8 @@ const (
 )
 
 // ReportNames are the coverage reports looked for at the repository root, in this order, when the
-// user names none: Go profiles, then coverage.py's Cobertura XML.
-var ReportNames = []string{"coverage.out", "cover.out", "coverage.txt", "c.out", "profile.cov", "coverage.xml"}
+// user names none: Go profiles, then coverage.py's XML or JSON.
+var ReportNames = []string{"coverage.out", "cover.out", "coverage.txt", "c.out", "profile.cov", "coverage.xml", "coverage.json"}
 
 // Analyzer is the tests family.
 type Analyzer struct{}
@@ -231,16 +232,20 @@ func coverage(ctx context.Context, rf *facts.Repo, own map[string]*facts.File) (
 	return report.Measured(float64(total.covered)/float64(total.stmts), len(files)), in, coverageFindings(files, pkgs)
 }
 
-// readReport parses the coverage report, a Cobertura XML report or a Go profile.
+// readReport detects the format from the contents, including for a user-supplied path.
 func readReport(ctx context.Context, rf *facts.Repo) (*profile, string, error) {
-	if isCobertura(rf.Coverage.Data) {
-		p, err := parseCobertura(ctx, rf.Coverage.Data, func(full string) (string, bool) {
-			return full, rf.Paths[full]
-		})
+	data := rf.Coverage.Data
+	resolve := func(full string) (string, bool) { return full, rf.Paths[full] }
+	if isCobertura(data) {
+		p, err := parseCobertura(ctx, data, resolve)
 		return p, "cobertura", err
 	}
+	if bytes.HasPrefix(bytes.TrimSpace(data), []byte("{")) {
+		p, err := parseCoverageJSON(ctx, data, resolve)
+		return p, "coverage.py-json", err
+	}
 	mods := indexModules(rf.Modules)
-	p, err := parseProfile(ctx, rf.Coverage.Data, func(ip string) (string, bool, bool) {
+	p, err := parseProfile(ctx, data, func(ip string) (string, bool, bool) {
 		rel, ok := mods.resolve(ip)
 		return rel, ok, ok && rf.Paths[rel]
 	})

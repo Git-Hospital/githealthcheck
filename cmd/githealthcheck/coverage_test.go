@@ -79,6 +79,24 @@ func TestScanFindsUntrackedCoverage(t *testing.T) {
 	}
 }
 
+func TestScanCoveragePyJSON(t *testing.T) {
+	dir := gitRepoWith(t, map[string]string{"a.py": "x = 1\n"})
+	file := filepath.Join(dir, "coverage.json")
+	data := `{"meta":{"version":"7.6.10","format":3},"files":{"a.py":{"summary":{"num_statements":1,"covered_lines":1},"executed_lines":[1],"missing_lines":[]}}}`
+	if err := os.WriteFile(file, []byte(data), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{dir}, {"--coverage", file, dir}} {
+		r, _, out := scanJSON(t, args...)
+		if c := r.Inputs.Coverage; c == nil || c.Path != "coverage.json" || c.Format != "coverage.py-json" || c.Tracked {
+			t.Errorf("%v: coverage input %+v", args, c)
+		}
+		if m := coverageOf(t, r); m.IsNull() || *m.Value != 1 {
+			t.Errorf("%v: coverage %+v\n%s", args, m, out)
+		}
+	}
+}
+
 func TestScanCoverageDiscoveryIsGuarded(t *testing.T) {
 	dir := gitRepoWith(t, covered)
 	// coverage.out is a symlink to a profile outside the repository, cover.out a FIFO: neither is

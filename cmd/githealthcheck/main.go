@@ -764,7 +764,7 @@ func textCoverage(b *strings.Builder, c *report.CoverageInput) {
 	}
 	fmt.Fprintf(b, "\nCoverage report %s (%s)", printable(c.Path), tracked)
 	switch {
-	case c.Files != nil && c.Format == "cobertura":
+	case c.Files != nil && (c.Format == "cobertura" || c.Format == "coverage.py-json"):
 		fmt.Fprintf(b, ": %d of the %d files it lists are in the commit", *c.FilesAtHead, *c.Files)
 	case c.Files != nil:
 		fmt.Fprintf(b, ": %d of the %d files it lists under the repository's modules are in the commit (%d files listed)",
